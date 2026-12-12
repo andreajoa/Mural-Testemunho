@@ -1,12 +1,16 @@
 // Gera o Mural de Testemunhos estático em dist/ (NexaCloud roda: node build.mjs). Os testemunhos vêm ao vivo da API (D1).
 import fs from 'node:fs';
 import path from 'node:path';
+import { vitrine, colunas } from './lib/ads.mjs';
 
 const SITE = 'https://mural-testemunho.nexaclouds.online';
 const DEV = 'https://30-dias-devocional.nexaclouds.online';
 const NOME = 'Mural de Testemunhos';
 const HOJE = new Date().toISOString().slice(0, 10);
 const D = 'dist';
+const SITE_ID = 'mural-testemunho';
+let PG = 0, COL = ['', ''];
+const abrir = (n) => { COL = colunas(SITE_ID, PG++, n); return `<div class="casca">${COL[0]}<div class="miolo">`; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
@@ -38,7 +42,7 @@ const FAQ = [
   ['Meus dados ficam guardados?', 'Ficam salvos apenas o nome que você escolheu, a cidade (opcional), a categoria e o texto. Não guardamos seu IP nem pedimos dados pessoais.'],
 ];
 
-function head({ title, desc, url, filtro = '', extra = '' }) {
+function head({ title, desc, url, filtro = '', extra = '', col = 4 }) {
   return `<!doctype html><html lang="pt-BR" data-site="mural-testemunho"${filtro ? ` data-filtro="${esc(filtro)}"` : ''}><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
@@ -51,9 +55,9 @@ function head({ title, desc, url, filtro = '', extra = '' }) {
 <link rel="stylesheet" href="/assets/mural.css?v=${HOJE}"><link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs">${extra}</head><body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header class="top"><a class="marca" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="currentColor"/><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-opacity=".4"/><circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-opacity=".18"/></svg><span>Mural de Testemunhos</span></a>
-<nav aria-label="Principal"><a href="/#mural">Mural</a><a href="/testemunhos-da-biblia/">Da Bíblia</a><a href="/como-escrever-um-testemunho/">Como escrever</a><a class="cta" href="/#compartilhar">Compartilhar</a></nav></header>`;
+<nav aria-label="Principal"><a href="/#mural">Mural</a><a href="/testemunhos-da-biblia/">Da Bíblia</a><a href="/como-escrever-um-testemunho/">Como escrever</a><a class="cta" href="/#compartilhar">Compartilhar</a></nav></header>${abrir(col)}`;
 }
-const foot = `<div class="vitrine" data-vitrine data-esconder-largo></div>
+const foot = () => `${vitrine(SITE_ID, PG * 4)}</div>${COL[1]}</div>
 <footer class="rodape"><div><p class="assin">“Digam-no os remidos do Senhor.” <cite>Salmos 107:2</cite></p>
 <nav aria-label="Categorias">${CATS.map(c => `<a href="/testemunhos/${c.slug}/">${esc(c.titulo)}</a>`).join('')}</nav>
 <p>Gratuito e sem cadastro · <a href="/testemunhos-da-biblia/">Testemunhos da Bíblia</a> · <a href="/como-escrever-um-testemunho/">Como escrever um testemunho</a> · <a href="${DEV}">Devocional 30 Dias de Oração</a></p>
@@ -79,7 +83,7 @@ function home() {
     { '@context': 'https://schema.org', '@type': 'WebSite', name: NOME, url: SITE + '/', inLanguage: 'pt-BR', description: desc },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
-  return head({ title, desc, url: '/', extra: ld(json) }) + `
+  return head({ title, desc, url: '/', extra: ld(json), col: 8 }) + `
 <main id="conteudo">
 <section class="hero"><canvas class="globo" aria-hidden="true"></canvas>
   <div class="hero-in"><p class="hud"><span>CADA LUZ, UMA ORAÇÃO</span><span>HEBREUS 13:8</span></p>
@@ -88,7 +92,7 @@ function home() {
   <div class="ctas"><a class="btn big" href="#compartilhar">Compartilhar meu testemunho</a><a class="btn ghost big" href="#mural">Ler testemunhos</a></div>
   <dl class="stats"><div><dt>Testemunhos</dt><dd id="st-t">0</dd></div><div><dt>Orações feitas</dt><dd id="st-o">0</dd></div><div><dt>Categorias</dt><dd>${CATS.length}</dd></div></dl></div></section>
 ${muralHTML()}
-<div class="vitrine" data-vitrine data-esconder-largo></div>
+${vitrine(SITE_ID, 7)}
 <section class="sec form-sec" id="compartilhar" aria-labelledby="comp-h"><div class="form-intro"><p class="hud"><span>SEU TESTEMUNHO</span><span>PUBLICA NA HORA</span></p><h2 id="comp-h" class="tt">Conte o que Deus fez</h2>
 <p>Seu testemunho pode ser a resposta que alguém está pedindo hoje. Escreva com as suas palavras: como era a situação, como você orou e o que Deus fez.</p>
 <ul class="dicas"><li>Seja específico: datas, lugares e detalhes ajudam.</li><li>Dê glória a Deus, sem expor quem não autorizou.</li><li>Sem links, telefones ou contatos (por segurança).</li></ul><p><a href="/como-escrever-um-testemunho/">Veja como escrever um bom testemunho →</a></p></div>
@@ -104,7 +108,7 @@ ${muralHTML()}
 <section class="sec faq" aria-labelledby="faq-h"><h2 id="faq-h" class="tt">Perguntas frequentes</h2>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
 <section class="sec cta-dev"><p class="hud"><span>PRÓXIMO PASSO</span></p><h2 class="tt">Ore todos os dias por 30 dias</h2><p class="sub">Um devocional gratuito com versículo, reflexão, oração e desafio diário.</p><a class="btn big" href="${DEV}">Começar o devocional →</a></section>
 </main>
-<dialog id="sucesso" class="dlg"><p class="big" aria-hidden="true">🎉</p><h2>Testemunho publicado!</h2><p>Glória a Deus! Sua história já está no mural e pode fortalecer a fé de muita gente. Que tal compartilhar com alguém?</p><div class="dlg-a"><button class="btn" data-fechar>Amém 🙏</button></div></dialog>` + foot;
+<dialog id="sucesso" class="dlg"><p class="big" aria-hidden="true">🎉</p><h2>Testemunho publicado!</h2><p>Glória a Deus! Sua história já está no mural e pode fortalecer a fé de muita gente. Que tal compartilhar com alguém?</p><div class="dlg-a"><button class="btn" data-fechar>Amém 🙏</button></div></dialog>` + foot();
 }
 
 function pagCat(c) {
@@ -123,7 +127,7 @@ function pagCat(c) {
 ${muralHTML(c.titulo + ' no mural', 'Publicados por visitantes, em tempo real.')}
 ${b ? `<section class="sec"><h2 class="tt">Um exemplo na Bíblia</h2><div class="bibs um">${cardBiblia(b)}</div></section>` : ''}
 <section class="sec faq"><h2 class="tt">Perguntas frequentes</h2>${c.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
-<section class="sec cta-dev"><h2 class="tt">Deus agiu na sua vida?</h2><p class="sub">Conte no mural. Leva dois minutos e não precisa de cadastro.</p><a class="btn big" href="/#compartilhar">Compartilhar meu testemunho →</a></section></main>` + foot;
+<section class="sec cta-dev"><h2 class="tt">Deus agiu na sua vida?</h2><p class="sub">Conte no mural. Leva dois minutos e não precisa de cadastro.</p><a class="btn big" href="/#compartilhar">Compartilhar meu testemunho →</a></section></main>` + foot();
 }
 
 function pagBiblia() {
@@ -133,7 +137,7 @@ function pagBiblia() {
   return head({ title, desc, url, extra: ld(json) }) + `<main id="conteudo"><section class="pg-h"><nav class="trilha"><a href="/">Início</a> <span>/</span> <span aria-current="page">Testemunhos da Bíblia</span></nav><p class="hud"><span>BÍBLIA</span><span>${BIBLIA.length} HISTÓRIAS</span></p><h1>Testemunhos da Bíblia</h1>
 <p class="resumo"><strong>Resposta curta:</strong> a Bíblia registra muitos testemunhos de pessoas que contaram o que Deus fez, como o cego de nascença (“eu era cego e agora vejo”, João 9:25), a mulher samaritana (João 4) e o homem de Gadara, a quem Jesus disse: “anuncia quão grandes coisas o Senhor te fez” (Marcos 5:19).</p></section>
 <section class="sec"><div class="bibs">${BIBLIA.map(cardBiblia).join('')}</div></section>
-<section class="sec cta-dev"><h2 class="tt">E a sua história?</h2><a class="btn big" href="/#compartilhar">Compartilhar meu testemunho →</a></section></main>` + foot;
+<section class="sec cta-dev"><h2 class="tt">E a sua história?</h2><a class="btn big" href="/#compartilhar">Compartilhar meu testemunho →</a></section></main>` + foot();
 }
 
 function pagComo() {
@@ -146,7 +150,7 @@ function pagComo() {
 <section class="sec"><ol class="passos-g">${passos.map(([n, t], i) => `<li class="rv"><span>${String(i + 1).padStart(2, '0')}</span><b>${esc(n)}</b><p>${esc(t)}</p></li>`).join('')}</ol></section>
 <section class="sec"><h2 class="tt">Modelo para copiar</h2><div class="modelo"><p>“Em <em>[quando]</em>, eu estava <em>[a situação]</em>. Comecei a <em>[como buscou a Deus]</em>. Em <em>[quando]</em>, <em>[o que aconteceu]</em>. Hoje eu sei que foi Deus porque <em>[como percebeu]</em>. Se você está passando por isso, não desista: <em>[versículo ou palavra de ânimo]</em>.”</p></div>
 <h3 class="exh">Exemplo</h3><blockquote class="ex">“Em março, perdi o emprego e fiquei com as contas atrasadas. Minha esposa e eu começamos a orar todas as noites com Filipenses 4:19. Mandei currículos todos os dias. Na terceira semana, um antigo colega me indicou para uma vaga e fui contratado. Hoje eu sei que foi Deus porque a vaga nem estava anunciada. Se você está desempregado, não desista: Ele supre.”</blockquote></section>
-<section class="sec cta-dev"><h2 class="tt">Pronto para contar o seu?</h2><a class="btn big" href="/#compartilhar">Escrever meu testemunho →</a></section></main>` + foot;
+<section class="sec cta-dev"><h2 class="tt">Pronto para contar o seu?</h2><a class="btn big" href="/#compartilhar">Escrever meu testemunho →</a></section></main>` + foot();
 }
 
 fs.rmSync(D, { recursive: true, force: true });
@@ -155,7 +159,7 @@ w('index.html', home());
 CATS.forEach(c => w(`testemunhos/${c.slug}/index.html`, pagCat(c)));
 w('testemunhos-da-biblia/index.html', pagBiblia());
 w('como-escrever-um-testemunho/index.html', pagComo());
-w('404.html', head({ title: 'Página não encontrada | ' + NOME, desc: 'Página não encontrada.', url: '/404.html' }) + `<main id="conteudo"><section class="pg-h"><h1>Página não encontrada</h1><p><a class="btn" href="/">Voltar ao mural →</a></p></section></main>` + foot);
+w('404.html', head({ title: 'Página não encontrada | ' + NOME, desc: 'Página não encontrada.', url: '/404.html', col: 2 }) + `<main id="conteudo"><section class="pg-h"><h1>Página não encontrada</h1><p><a class="btn" href="/">Voltar ao mural →</a></p></section></main>` + foot());
 for (const f of fs.readdirSync('public')) fs.cpSync(path.join('public', f), path.join(D, f), { recursive: true });
 const urls = ['/', '/testemunhos-da-biblia/', '/como-escrever-um-testemunho/', ...CATS.map(c => `/testemunhos/${c.slug}/`)];
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${HOJE}</lastmod><changefreq>${u === '/' || u.startsWith('/testemunhos/') ? 'hourly' : 'monthly'}</changefreq></url>`).join('')}</urlset>\n`);
