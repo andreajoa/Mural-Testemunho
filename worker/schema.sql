@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS testemunhos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  cidade TEXT NOT NULL DEFAULT '',
+  categoria TEXT NOT NULL,
+  texto TEXT NOT NULL,
+  criado TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  oracoes INTEGER NOT NULL DEFAULT 0,
+  denuncias INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'publicado',
+  ip TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_t_status ON testemunhos(status, id DESC);
+CREATE TABLE IF NOT EXISTS acoes (tipo TEXT NOT NULL, tid INTEGER NOT NULL, ip TEXT NOT NULL, PRIMARY KEY (tipo, tid, ip));
+CREATE TABLE IF NOT EXISTS envios (ip TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ip, dia));

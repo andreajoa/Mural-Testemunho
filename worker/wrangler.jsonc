@@ -1,0 +1,9 @@
+{
+  "name": "mural-testemunho-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "account_id": "dbad4dc0550693a69d5956df7344e001",
+  "workers_dev": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "mural-testemunho", "database_id": "03e40b72-35f5-4bc9-acd8-404021a763f6" }],
+  "observability": { "enabled": true }
+}
