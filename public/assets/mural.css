@@ -108,3 +108,5 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;line-he
 .ad-rail .adc{width:184px}
 @media (min-width:1360px){.vitrine[data-esconder-largo]{display:none}}
 @media (prefers-reduced-motion:reduce){.ad-rail,.adc-m{transition:none}}
+
+[hidden]{display:none!important}.toast{visibility:hidden}.toast.on{visibility:visible}
